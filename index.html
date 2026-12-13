@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playfair cipher</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    label { display: block; font-weight: bold; margin-top: 1rem; }
+    input, textarea { box-sizing: border-box; width: 100%; padding: 0.5rem; font: inherit; }
+    textarea { min-height: 7rem; resize: vertical; }
+    button { font: inherit; padding: 0.5rem 1rem; margin: 1rem 0.5rem 0 0; cursor: pointer; }
+    #matrix { font-family: monospace; white-space: pre; font-size: 1.2rem; }
+    #error { color: #a00000; }
+  </style>
+</head>
+<body>
+  <h1>Playfair cipher</h1>
+  <p>Letters are converted to uppercase, J is combined with I, and non-letters are ignored.</p>
+  <label for="key">Key</label>
+  <input id="key" type="text" autocomplete="off">
+  <label for="message">Message</label>
+  <textarea id="message"></textarea>
+  <div>
+    <button id="encrypt" type="button">Encrypt</button>
+    <button id="decrypt" type="button">Decrypt</button>
+  </div>
+  <p id="error" role="alert"></p>
+  <label for="result">Result</label>
+  <textarea id="result" readonly></textarea>
+  <h2>Key square</h2>
+  <div id="matrix" aria-label="Key square"></div>
+  <p>Encryption inserts X between repeated letters and at the end of an odd-length message. Q is used instead when the letter is X. Decryption leaves padding in place.</p>
+  <script>
+    const keyInput = document.getElementById('key');
+    const messageInput = document.getElementById('message');
+    const result = document.getElementById('result');
+    const matrix = document.getElementById('matrix');
+    const error = document.getElementById('error');
+
+    function normalize(text) {
+      return text.replace(/[^a-zA-Z]/g, '').toUpperCase().replace(/J/g, 'I');
+    }
+
+    function makeSquare(key) {
+      return [...new Set(key + 'ABCDEFGHIKLMNOPQRSTUVWXYZ')].join('');
+    }
+
+    function preparePlaintext(text) {
+      let prepared = '';
+      for (let i = 0; i < text.length;) {
+        const first = text[i++];
+        let second = text[i];
+        if (!second || first === second) {
+          second = first === 'X' ? 'Q' : 'X';
+        } else {
+          i++;
+        }
+        prepared += first + second;
+      }
+      return prepared;
+    }
+
+    function transform(text, square, direction) {
+      let output = '';
+      for (let i = 0; i < text.length; i += 2) {
+        const first = square.indexOf(text[i]);
+        const second = square.indexOf(text[i + 1]);
+        let row1 = Math.floor(first / 5), col1 = first % 5;
+        let row2 = Math.floor(second / 5), col2 = second % 5;
+        if (row1 === row2) {
+          col1 = (col1 + direction + 5) % 5;
+          col2 = (col2 + direction + 5) % 5;
+        } else if (col1 === col2) {
+          row1 = (row1 + direction + 5) % 5;
+          row2 = (row2 + direction + 5) % 5;
+        } else {
+          [col1, col2] = [col2, col1];
+        }
+        output += square[row1 * 5 + col1] + square[row2 * 5 + col2];
+      }
+      return output;
+    }
+
+    function run(direction) {
+      const key = normalize(keyInput.value);
+      let text = normalize(messageInput.value);
+      result.value = '';
+      matrix.textContent = '';
+      error.textContent = '';
+      if (!key) {
+        error.textContent = 'Enter a key containing at least one letter.';
+        return;
+      }
+      if (!text) {
+        error.textContent = 'Enter a message containing at least one letter.';
+        return;
+      }
+      if (direction === -1 && text.length % 2 !== 0) {
+        error.textContent = 'Ciphertext must contain an even number of letters.';
+        return;
+      }
+      const square = makeSquare(key);
+      matrix.textContent = square.match(/.{5}/g).join('\n');
+      if (direction === 1) text = preparePlaintext(text);
+      result.value = transform(text, square, direction);
+    }
+
+    document.getElementById('encrypt').addEventListener('click', () => run(1));
+    document.getElementById('decrypt').addEventListener('click', () => run(-1));
+  </script>
+</body>
+</html>
