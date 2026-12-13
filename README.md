@@ -10,3 +10,7 @@ number of letters and leaves these padding letters in the result because they
 cannot be distinguished reliably from the original message.
 
 The Playfair cipher is historical and is not secure for protecting information.
+
+## Tests
+
+Run `node --test` with Node.js 18 or later. No packages need to be installed.
