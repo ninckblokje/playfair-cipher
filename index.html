@@ -30,7 +30,23 @@
   <textarea id="result" readonly></textarea>
   <h2>Key square</h2>
   <div id="matrix" aria-label="Key square"></div>
-  <p>Encryption inserts X between repeated letters and at the end of an odd-length message. Q is used instead when the letter is X. Decryption leaves padding in place.</p>
+  <h2>How Playfair works</h2>
+  <p>Write the key's letters without duplicates into a 5&times;5 square, then fill it with the remaining letters of the alphabet. I and J share a cell. For the key <code>PLAYFAIR EXAMPLE</code>, the square is:</p>
+  <pre> P L A Y F
+ I R E X M
+ B C D G H
+ K N O Q S
+ T U V W Z</pre>
+  <p>Split the message into pairs. If a pair would contain the same letter twice, insert X after the first letter and pair the second letter again. Pad a final unpaired letter with X. Use Q instead of X when the letter being padded is X. For example, <code>BALLOON</code> becomes <code>BA LX LO ON</code>, and <code>XX</code> becomes <code>XQ XQ</code>.</p>
+  <p>Encrypt each pair using the square:</p>
+  <ul>
+    <li>Same row: replace each letter with the letter to its right, wrapping to the start of the row. For example, <code>FP</code> becomes <code>PL</code>.</li>
+    <li>Same column: replace each letter with the letter below it, wrapping to the top. For example, <code>PI</code> becomes <code>IB</code>.</li>
+    <li>Different rows and columns: replace each letter with the letter in its own row and the other letter's column. For example, <code>PM</code> becomes <code>FI</code>.</li>
+  </ul>
+  <p>To decrypt, move left in the same row or up in the same column; the rectangle rule is unchanged. Ciphertext must have an even number of letters. Padding remains in the result because it cannot reliably be distinguished from the original message.</p>
+  <p>For example, with the key above, <code>HIDE THE GOLD IN THE TREE STUMP</code> encrypts to <code>BMODZBXDNABEKUDMUIXMMOUVIF</code>. Decrypting it gives <code>HIDETHEGOLDINTHETREXESTUMP</code>, including the inserted X.</p>
+  <p>Playfair is a historical cipher and is not secure for protecting information.</p>
   <script src="cipher.js"></script>
   <script>
     const keyInput = document.getElementById('key');
