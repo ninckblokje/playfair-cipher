@@ -11,6 +11,12 @@ cannot be distinguished reliably from the original message.
 
 The Playfair cipher is historical and is not secure for protecting information.
 
+## GitHub Pages
+
+Set the repository's Pages source to **GitHub Actions** in Settings → Pages.
+Pushes to `main` or `master` then deploy the site automatically. The deployment
+can also be run manually from the Actions tab.
+
 ## Tests
 
 Run `node --test` with Node.js 18 or later. No packages need to be installed.
