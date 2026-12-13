@@ -53,3 +53,5 @@ can also be run manually from the Actions tab.
 ## Tests
 
 Run `node --test` with Node.js 18 or later. No packages need to be installed.
+The Tests workflow also runs on pull requests, pushes to `main` or `master`,
+and manually from the Actions tab.
